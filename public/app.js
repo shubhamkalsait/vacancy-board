@@ -3,7 +3,8 @@ let currentPage = 1;
 let currentFilters = {
     search: '',
     location: '',
-    type: ''
+    type: '',
+    category: ''
 };
 let allJobs = [];
 let locations = new Set();
@@ -15,9 +16,12 @@ const API_BASE_URL = window.location.origin;
 
 // DOM Elements
 const adminToggle = document.getElementById('adminToggle');
-const adminLoginSection = document.getElementById('adminLoginSection');
-const adminDashboardSection = document.getElementById('adminDashboardSection');
-const adminJobFormSection = document.getElementById('adminJobFormSection');
+const adminLoginModal = document.getElementById('adminLoginModal');
+const adminDashboardModal = document.getElementById('adminDashboardModal');
+const adminJobFormModal = document.getElementById('adminJobFormModal');
+const closeAdminLoginModal = document.getElementById('closeAdminLoginModal');
+const closeAdminDashboardModal = document.getElementById('closeAdminDashboardModal');
+const closeAdminJobFormModal = document.getElementById('closeAdminJobFormModal');
 const loginForm = document.getElementById('loginForm');
 const jobForm = document.getElementById('jobForm');
 const cancelBtn = document.getElementById('cancelBtn');
@@ -49,12 +53,13 @@ async function initializeApp() {
     await loadJobs();
     populateLocationFilter();
     checkAdminAuth();
+}
 
 // Setup event listeners
 function setupEventListeners() {
     // Admin toggle button
     if (adminToggle) {
-        adminToggle.addEventListener("click", toggleAdminSection);
+        adminToggle.addEventListener("click", toggleAdminModal);
     }
     
     // Login form
@@ -64,17 +69,55 @@ function setupEventListeners() {
     
     // Cancel login button
     if (cancelLoginBtn) {
-        cancelLoginBtn.addEventListener("click", hideAdminSection);
+        cancelLoginBtn.addEventListener("click", closeAdminLoginModalHandler);
+    }
+    
+    // Close admin modals
+    if (closeAdminLoginModal) {
+        closeAdminLoginModal.addEventListener("click", closeAdminLoginModalHandler);
+    }
+    
+    if (closeAdminDashboardModal) {
+        closeAdminDashboardModal.addEventListener("click", closeAdminDashboardModalHandler);
+    }
+    
+    if (closeAdminJobFormModal) {
+        closeAdminJobFormModal.addEventListener("click", closeAdminJobFormModalHandler);
+    }
+    
+    // Close modals on outside click
+    if (adminLoginModal) {
+        adminLoginModal.addEventListener("click", (e) => {
+            if (e.target === adminLoginModal) {
+                closeAdminLoginModalHandler();
+            }
+        });
+    }
+    
+    if (adminDashboardModal) {
+        adminDashboardModal.addEventListener("click", (e) => {
+            if (e.target === adminDashboardModal) {
+                closeAdminDashboardModalHandler();
+            }
+        });
+    }
+    
+    if (adminJobFormModal) {
+        adminJobFormModal.addEventListener("click", (e) => {
+            if (e.target === adminJobFormModal) {
+                closeAdminJobFormModalHandler();
+            }
+        });
     }
     
     // Job form cancel button
     if (cancelBtn) {
-        cancelBtn.addEventListener("click", hideJobForm);
+        cancelBtn.addEventListener("click", closeAdminJobFormModalHandler);
     }
     
     // Post job button
     if (postJobBtn) {
-        postJobBtn.addEventListener("click", showJobForm);
+        postJobBtn.addEventListener("click", showJobFormModal);
     }
     
     // Export jobs button
@@ -98,9 +141,15 @@ function setupEventListeners() {
     }
     
     // Job type filter
-    const jobTypeFilter = document.getElementById("jobTypeFilter");
+    const jobTypeFilter = document.getElementById("typeFilter");
     if (jobTypeFilter) {
         jobTypeFilter.addEventListener("change", handleFilterChange);
+    }
+    
+    // Category filter
+    const categoryFilter = document.getElementById("categoryFilter");
+    if (categoryFilter) {
+        categoryFilter.addEventListener("change", handleFilterChange);
     }
     
     // Notification close button
@@ -114,7 +163,61 @@ function setupEventListeners() {
             }
         });
     }
-}}
+    
+    // Job form submission
+    if (jobForm) {
+        jobForm.addEventListener("submit", handleJobSubmission);
+    }
+    
+    // Clear filters button
+    const clearFiltersBtn = document.getElementById("clearFilters");
+    if (clearFiltersBtn) {
+        clearFiltersBtn.addEventListener("click", clearFilters);
+    }
+    
+    // Modal close button
+    const modalClose = document.querySelector(".modal-close");
+    if (modalClose) {
+        modalClose.addEventListener("click", closeModal);
+    }
+    
+    // Close modal on outside click
+    if (jobModal) {
+        jobModal.addEventListener("click", (e) => {
+            if (e.target === jobModal) {
+                closeModal();
+            }
+        });
+    }
+    
+    // Character count for textareas
+    const shortDescription = document.getElementById("shortDescription");
+    const fullDescription = document.getElementById("fullDescription");
+    
+    if (shortDescription) {
+        shortDescription.addEventListener("input", updateCharCount);
+    }
+    
+    if (fullDescription) {
+        fullDescription.addEventListener("input", updateCharCount);
+    }
+    
+    // Keyboard navigation (ESC key to close modals)
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            // Close admin modals
+            if (adminLoginModal && adminLoginModal.style.display === "block") {
+                closeAdminLoginModalHandler();
+            } else if (adminDashboardModal && adminDashboardModal.style.display === "block") {
+                closeAdminDashboardModalHandler();
+            } else if (adminJobFormModal && adminJobFormModal.style.display === "block") {
+                closeAdminJobFormModalHandler();
+            } else if (jobModal && jobModal.style.display === "block") {
+                closeModal();
+            }
+        }
+    });
+}
 
 // Typing Animation Function - Continuous Loop
 function startTypingAnimation() {
@@ -196,66 +299,89 @@ function updateAdminUI() {
     }
 }
 
-// Toggle admin section
-function toggleAdminSection() {
+// Toggle admin modal
+function toggleAdminModal() {
     if (currentAdmin) {
-        // Show admin dashboard
-        showAdminDashboard();
+        // Redirect to admin dashboard
+        window.location.href = '/admin-dashboard.html';
     } else {
-        // Show login form
-        showAdminLogin();
+        // Show login modal
+        showAdminLoginModal();
     }
 }
 
-
-// Show admin login
-function showAdminLogin() {
-    adminLoginSection.style.display = 'block';
-    adminDashboardSection.style.display = 'none';
-    adminJobFormSection.style.display = 'none';
-    
-    // Add a small delay to ensure the element is visible before scrolling
-    setTimeout(() => {
-        adminLoginSection.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+// Show admin login modal
+function showAdminLoginModal() {
+    closeAllAdminModals();
+    adminLoginModal.style.display = 'block';
+    adminLoginModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
 }
 
-// Show admin dashboard
-function showAdminDashboard() {
-    adminLoginSection.style.display = 'none';
-    adminDashboardSection.style.display = 'block';
-    adminJobFormSection.style.display = 'none';
-    
-    // Add a small delay to ensure the element is visible before scrolling
-    setTimeout(() => {
-        adminDashboardSection.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+// Show admin dashboard modal
+function showAdminDashboardModal() {
+    closeAllAdminModals();
+    adminDashboardModal.style.display = 'block';
+    adminDashboardModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
 }
 
-// Show job form
-function showJobForm() {
-    adminJobFormSection.style.display = 'block';
-    
-    // Add a small delay to ensure the element is visible before scrolling
-    setTimeout(() => {
-        adminJobFormSection.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+// Show job form modal
+function showJobFormModal() {
+    closeAllAdminModals();
+    adminJobFormModal.style.display = 'block';
+    adminJobFormModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
 }
 
-// Hide admin section
-function hideAdminSection() {
-    adminLoginSection.style.display = 'none';
-    adminDashboardSection.style.display = 'none';
-    adminJobFormSection.style.display = 'none';
-    updateAdminUI();
+// Close admin login modal
+function closeAdminLoginModalHandler() {
+    adminLoginModal.style.display = 'none';
+    adminLoginModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = 'auto';
+    loginForm.reset();
+    clearLoginErrors();
 }
 
-// Hide job form
-function hideJobForm() {
-    adminJobFormSection.style.display = 'none';
+// Close admin dashboard modal
+function closeAdminDashboardModalHandler() {
+    adminDashboardModal.style.display = 'none';
+    adminDashboardModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = 'auto';
+}
+
+// Close admin job form modal
+function closeAdminJobFormModalHandler() {
+    adminJobFormModal.style.display = 'none';
+    adminJobFormModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = 'auto';
     jobForm.reset();
     clearAllErrors();
     updateCharCount();
+}
+
+// Close all admin modals
+function closeAllAdminModals() {
+    if (adminLoginModal) {
+        adminLoginModal.style.display = 'none';
+        adminLoginModal.setAttribute('aria-hidden', 'true');
+    }
+    if (adminDashboardModal) {
+        adminDashboardModal.style.display = 'none';
+        adminDashboardModal.setAttribute('aria-hidden', 'true');
+    }
+    if (adminJobFormModal) {
+        adminJobFormModal.style.display = 'none';
+        adminJobFormModal.setAttribute('aria-hidden', 'true');
+    }
+}
+
+// Clear login errors
+function clearLoginErrors() {
+    const usernameError = document.getElementById('usernameError');
+    const passwordError = document.getElementById('passwordError');
+    if (usernameError) usernameError.textContent = '';
+    if (passwordError) passwordError.textContent = '';
 }
 
 // Handle login
@@ -289,8 +415,12 @@ async function handleLogin(e) {
         currentAdmin = result.admin;
         localStorage.setItem('adminToken', adminToken);
         
-        showNotification('Login successful!', 'success');
-        showAdminDashboard();
+        showNotification('Login successful! Redirecting...', 'success');
+        
+        // Redirect to admin dashboard
+        setTimeout(() => {
+            window.location.href = '/admin-dashboard.html';
+        }, 1000);
         
     } catch (error) {
         console.error('Error during login:', error);
@@ -303,7 +433,8 @@ function logout() {
     adminToken = null;
     currentAdmin = null;
     localStorage.removeItem('adminToken');
-    hideAdminSection();
+    closeAllAdminModals();
+    updateAdminUI();
     showNotification('Logged out successfully', 'info');
 }
 
@@ -551,7 +682,8 @@ async function handleJobSubmission(e) {
         const result = await response.json();
         
         showNotification('Job posted successfully!', 'success');
-        hideJobForm();
+        closeAdminJobFormModalHandler();
+        showAdminDashboardModal();
         loadJobs(1); // Reload first page to show new job
         
     } catch (error) {
@@ -569,23 +701,35 @@ function handleSearch() {
 
 // Handle filter changes
 function handleFilterChange() {
+    const jobTypeFilter = document.getElementById("typeFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
     currentFilters.location = locationFilter.value;
-    currentFilters.type = typeFilter.value;
+    currentFilters.type = jobTypeFilter ? jobTypeFilter.value : '';
+    currentFilters.category = categoryFilter ? categoryFilter.value : '';
     currentPage = 1;
     loadJobs(currentPage);
 }
 
 // Clear all filters
 function clearFilters() {
+    const jobTypeFilter = document.getElementById("typeFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+    
     currentFilters = {
         search: '',
         location: '',
-        type: ''
+        type: '',
+        category: ''
     };
     
     searchInput.value = '';
     locationFilter.value = '';
-    typeFilter.value = '';
+    if (jobTypeFilter) {
+        jobTypeFilter.value = '';
+    }
+    if (categoryFilter) {
+        categoryFilter.value = '';
+    }
     
     currentPage = 1;
     loadJobs(currentPage);

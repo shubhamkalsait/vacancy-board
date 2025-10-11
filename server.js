@@ -68,6 +68,14 @@ const jobSchema = new mongoose.Schema({
             message: 'Job type must be Full-time, Part-time, or Contract'
         }
     },
+    category: {
+        type: String,
+        required: [true, 'Category is required'],
+        enum: {
+            values: ['DevOps', 'Full Stack Development', 'Data Science'],
+            message: 'Category must be DevOps, Full Stack Development, or Data Science'
+        }
+    },
     experience: {
         type: String,
         required: [true, 'Experience level is required'],
@@ -218,6 +226,7 @@ app.get('/api/jobs', async (req, res) => {
         const search = req.query.search || '';
         const location = req.query.location || '';
         const type = req.query.type || '';
+        const category = req.query.category || '';
 
         // Build query
         let query = {};
@@ -232,6 +241,10 @@ app.get('/api/jobs', async (req, res) => {
         
         if (type) {
             query.jobType = type;
+        }
+        
+        if (category) {
+            query.category = category;
         }
 
         // Calculate skip value for pagination

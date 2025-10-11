@@ -49,25 +49,100 @@
             </div>
         </section>
         <div class="container">
-            <!-- Admin Login Section -->
-            <section id="adminLoginSection" class="admin-section" style="display: none;">
+            <!-- Job Listings Section -->
+            <section id="jobs-section" class="jobs-section">
                 <div class="section-header">
-                    <h2>Admin Login</h2>
-                    <p>Sign in to manage job postings</p>
+                    <h2>Available Positions</h2>
+                    <p>Discover exciting opportunities that match your skills</p>
                 </div>
+                
+                <!-- Search and Filter Controls -->
+                <div class="controls">
+                    <div class="search-filter">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput" placeholder="Search jobs, companies, or skills...">
+                        </div>
+                        
+                        <div class="filters">
+                            <select id="categoryFilter">
+                                <option value="">All Categories</option>
+                                <option value="DevOps">DevOps</option>
+                                <option value="Full Stack Development">Full Stack Development</option>
+                                <option value="Data Science">Data Science</option>
+                            </select>
+                            
+                            <select id="locationFilter">
+                                <option value="">All Locations</option>
+                            </select>
+                            
+                            <select id="typeFilter">
+                                <option value="">All Types</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                            </select>
+                            
+                            <button id="clearFilters" class="btn btn-outline">
+                                <i class="fas fa-times"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+
+                </div>
+                
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Loading jobs...</p>
+                </div>
+                
+                <!-- Jobs Grid -->
+                <div id="jobsGrid" class="jobs-grid">
+                    <!-- Jobs will be loaded here -->
+                </div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-search"></i>
+                    <h3>No jobs found</h3>
+                    <p>Try adjusting your search criteria or check back later for new opportunities.</p>
+                </div>
+                
+                <!-- Pagination -->
+                <div id="pagination" class="pagination">
+                    <!-- Pagination will be generated here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="modal admin-modal" aria-hidden="true">
+        <div class="modal-content admin-modal-content">
+            <div class="modal-header">
+                <h2>Admin Login</h2>
+                <button class="modal-close" id="closeAdminLoginModal" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-subtitle">Sign in to manage job postings</p>
                 
                 <form id="loginForm" class="login-form" novalidate>
                     <div class="form-group">
                         <label for="username">Username *</label>
                         <input type="text" id="username" name="username" required 
-                               placeholder="Enter your username">
+                               placeholder="Enter your username" autocomplete="username">
                         <div class="error-message" id="usernameError"></div>
                     </div>
                     
                     <div class="form-group">
                         <label for="password">Password *</label>
                         <input type="password" id="password" name="password" required 
-                               placeholder="Enter your password">
+                               placeholder="Enter your password" autocomplete="current-password">
                         <div class="error-message" id="passwordError"></div>
                     </div>
                     
@@ -79,37 +154,51 @@
                         </button>
                     </div>
                 </form>
-            </section>
+            </div>
+        </div>
+    </div>
 
-            <!-- Admin Dashboard Section -->
-            <section id="adminDashboardSection" class="admin-section" style="display: none;">
-                <div class="section-header">
-                    <h2>Admin Dashboard</h2>
-                    <p>Welcome, <span id="adminName"></span></p>
-                </div>
+    <!-- Admin Dashboard Modal -->
+    <div id="adminDashboardModal" class="modal admin-modal" aria-hidden="true">
+        <div class="modal-content admin-modal-content">
+            <div class="modal-header">
+                <h2>Admin Dashboard</h2>
+                <button class="modal-close" id="closeAdminDashboardModal" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-subtitle">Welcome, <span id="adminName"></span></p>
                 
                 <div class="admin-actions">
-                    <button id="postJobBtn" class="btn btn-primary">
+                    <button id="postJobBtn" class="btn btn-primary btn-large">
                         <i class="fas fa-plus"></i>
                         Post New Job
                     </button>
-                    <button id="exportJobsBtn" class="btn btn-outline">
+                    <button id="exportJobsBtn" class="btn btn-outline btn-large">
                         <i class="fas fa-download"></i>
                         Export Jobs
                     </button>
-                    <button id="logoutBtn" class="btn btn-secondary">
+                    <button id="logoutBtn" class="btn btn-secondary btn-large">
                         <i class="fas fa-sign-out-alt"></i>
                         Logout
                     </button>
                 </div>
-            </section>
+            </div>
+        </div>
+    </div>
 
-            <!-- Admin Job Form Section -->
-            <section id="adminJobFormSection" class="admin-section" style="display: none;">
-                <div class="section-header">
-                    <h2>Post a Vacancy</h2>
-                    <p>Create a new job posting for talented professionals</p>
-                </div>
+    <!-- Admin Job Form Modal -->
+    <div id="adminJobFormModal" class="modal admin-modal" aria-hidden="true">
+        <div class="modal-content admin-modal-content large-modal">
+            <div class="modal-header">
+                <h2>Post a Vacancy</h2>
+                <button class="modal-close" id="closeAdminJobFormModal" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-subtitle">Create a new job posting for talented professionals</p>
                 
                 <form id="jobForm" class="job-form" novalidate>
                     <div class="form-grid">
@@ -195,70 +284,9 @@
                         </button>
                     </div>
                 </form>
-            </section>
-
-            <!-- Job Listings Section -->
-            <section id="jobs-section" class="jobs-section">
-                <div class="section-header">
-                    <h2>Available Positions</h2>
-                    <p>Discover exciting opportunities that match your skills</p>
-                </div>
-                
-                <!-- Search and Filter Controls -->
-                <div class="controls">
-                    <div class="search-filter">
-                        <div class="search-box">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="searchInput" placeholder="Search jobs, companies, or skills...">
-                        </div>
-                        
-                        <div class="filters">
-                            <select id="locationFilter">
-                                <option value="">All Locations</option>
-                            </select>
-                            
-                            <select id="typeFilter">
-                                <option value="">All Types</option>
-                                <option value="Full-time">Full-time</option>
-                                <option value="Part-time">Part-time</option>
-                                <option value="Contract">Contract</option>
-                            </select>
-                            
-                            <button id="clearFilters" class="btn btn-outline">
-                                <i class="fas fa-times"></i>
-                                Clear
-                            </button>
-                        </div>
-                    </div>
-                    
-
-                </div>
-                
-                <!-- Loading State -->
-                <div id="loadingState" class="loading-state" style="display: none;">
-                    <div class="spinner"></div>
-                    <p>Loading jobs...</p>
-                </div>
-                
-                <!-- Jobs Grid -->
-                <div id="jobsGrid" class="jobs-grid">
-                    <!-- Jobs will be loaded here -->
-                </div>
-                
-                <!-- Empty State -->
-                <div id="emptyState" class="empty-state" style="display: none;">
-                    <i class="fas fa-search"></i>
-                    <h3>No jobs found</h3>
-                    <p>Try adjusting your search criteria or check back later for new opportunities.</p>
-                </div>
-                
-                <!-- Pagination -->
-                <div id="pagination" class="pagination">
-                    <!-- Pagination will be generated here -->
-                </div>
-            </section>
+            </div>
         </div>
-    </main>
+    </div>
 
     <!-- Job Details Modal -->
     <div id="jobModal" class="modal" aria-hidden="true">

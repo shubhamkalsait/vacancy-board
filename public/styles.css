@@ -851,6 +851,57 @@ body {
     border-top: 1px solid var(--gray-200);
 }
 
+/* Admin Modals */
+.admin-modal {
+    z-index: 1001; /* Above job modal */
+}
+
+.admin-modal-content {
+    max-width: 500px;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+.admin-modal-content.large-modal {
+    max-width: 800px;
+}
+
+.modal-subtitle {
+    color: var(--gray-600);
+    margin-bottom: var(--spacing-6);
+    font-size: var(--font-size-base);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
+}
+
+.admin-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin-top: var(--spacing-4);
+}
+
+.admin-actions .btn-large {
+    width: 100%;
+    padding: var(--spacing-4) var(--spacing-6);
+    font-size: var(--font-size-base);
+    justify-content: center;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
 /* Notification */
 .notification {
     position: fixed;
@@ -1040,6 +1091,38 @@ body {
     .controls {
         flex-direction: column;
         align-items: stretch;
+    }
+    
+    /* Admin Modals Mobile */
+    .admin-modal-content {
+        margin: 10% auto;
+        width: 95%;
+        max-width: 95%;
+    }
+    
+    .admin-modal-content.large-modal {
+        max-width: 95%;
+    }
+    
+    .modal-header {
+        padding: var(--spacing-4);
+    }
+    
+    .modal-header h2 {
+        font-size: var(--font-size-xl);
+    }
+    
+    .modal-body {
+        padding: var(--spacing-4);
+    }
+    
+    .admin-actions {
+        gap: var(--spacing-3);
+    }
+    
+    .admin-actions .btn-large {
+        padding: var(--spacing-3) var(--spacing-4);
+        font-size: var(--font-size-sm);
     }
     
     .search-filter {
