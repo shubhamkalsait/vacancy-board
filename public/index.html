@@ -35,7 +35,7 @@
             <div class="hero-container">
                 <div class="hero-content">
                     <div class="hero-text">
-                        <h1 class="hero-title"><span id="typing-text"></span></h1>
+                        <h1 class="hero-title"><span id="typing-text"></span><span class="typing-cursor">|</span></h1>
                         <p class="hero-subtitle">Browse hundreds of opportunities and apply instantly.</p>
                         <a href="#jobs-section" class="btn btn-primary btn-large hero-btn">
                             <i class="fas fa-search"></i>
@@ -48,15 +48,69 @@
                 </div>
             </div>
         </section>
-        <div class="container">
-            <!-- Job Listings Section -->
-            <section id="jobs-section" class="jobs-section">
-                <div class="section-header">
-                    <h2>Available Positions</h2>
-                    <p>Discover exciting opportunities that match your skills</p>
+        
+        <!-- Jobs Section with Sidebar -->
+        <div class="jobs-layout">
+            <!-- Category Sidebar -->
+            <aside class="category-sidebar">
+                <div class="sidebar-header">
+                    <h3>Browse by Category</h3>
                 </div>
                 
-                <!-- Search and Filter Controls -->
+                <nav class="category-nav">
+                    <button class="category-item active" data-category="" id="homeCategoryAll">
+                        <div class="category-icon">
+                            <i class="fas fa-th-large"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">All Jobs</span>
+                            <span class="category-count" id="homeCountAll">0</span>
+                        </div>
+                    </button>
+                    
+                    <button class="category-item" data-category="DevOps" id="homeCategoryDevOps">
+                        <div class="category-icon devops">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">DevOps</span>
+                            <span class="category-count" id="homeCountDevOps">0</span>
+                        </div>
+                    </button>
+                    
+                    <button class="category-item" data-category="Full Stack Development" id="homeCategoryFullStack">
+                        <div class="category-icon full-stack">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">Full Stack Development</span>
+                            <span class="category-count" id="homeCountFullStack">0</span>
+                        </div>
+                    </button>
+                    
+                    <button class="category-item" data-category="Data Science" id="homeCategoryDataScience">
+                        <div class="category-icon data-science">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">Data Science</span>
+                            <span class="category-count" id="homeCountDataScience">0</span>
+                        </div>
+                    </button>
+                </nav>
+            </aside>
+            
+            <!-- Main Jobs Content -->
+            <div class="jobs-content">
+                <div class="container">
+                    <!-- Job Listings Section -->
+                    <section id="jobs-section" class="jobs-section">
+                        <div class="section-header">
+                            <h2>Available Positions</h2>
+                            <p>Discover exciting opportunities that match your skills</p>
+                        </div>
+                        
+                        <!-- Search and Filter Controls -->
                 <div class="controls">
                     <div class="search-filter">
                         <div class="search-box">
@@ -65,13 +119,6 @@
                         </div>
                         
                         <div class="filters">
-                            <select id="categoryFilter">
-                                <option value="">All Categories</option>
-                                <option value="DevOps">DevOps</option>
-                                <option value="Full Stack Development">Full Stack Development</option>
-                                <option value="Data Science">Data Science</option>
-                            </select>
-                            
                             <select id="locationFilter">
                                 <option value="">All Locations</option>
                             </select>
@@ -81,6 +128,14 @@
                                 <option value="Full-time">Full-time</option>
                                 <option value="Part-time">Part-time</option>
                                 <option value="Contract">Contract</option>
+                            </select>
+                            
+                            <select id="dateFilter">
+                                <option value="">Any Time</option>
+                                <option value="24h">Last 24 Hours</option>
+                                <option value="7d">Last 7 Days</option>
+                                <option value="30d">Last 30 Days</option>
+                                <option value="90d">Last 90 Days</option>
                             </select>
                             
                             <button id="clearFilters" class="btn btn-outline">
@@ -116,6 +171,8 @@
                     <!-- Pagination will be generated here -->
                 </div>
             </section>
+                </div>
+            </div>
         </div>
     </main>
 

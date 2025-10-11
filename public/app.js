@@ -4,7 +4,8 @@ let currentFilters = {
     search: '',
     location: '',
     type: '',
-    category: ''
+    category: '',
+    datePosted: ''
 };
 let allJobs = [];
 let locations = new Set();
@@ -53,6 +54,7 @@ async function initializeApp() {
     await loadJobs();
     populateLocationFilter();
     checkAdminAuth();
+    setupCategoryFilters();
 }
 
 // Setup event listeners
@@ -146,10 +148,10 @@ function setupEventListeners() {
         jobTypeFilter.addEventListener("change", handleFilterChange);
     }
     
-    // Category filter
-    const categoryFilter = document.getElementById("categoryFilter");
-    if (categoryFilter) {
-        categoryFilter.addEventListener("change", handleFilterChange);
+    // Date filter
+    const dateFilter = document.getElementById("dateFilter");
+    if (dateFilter) {
+        dateFilter.addEventListener("change", handleFilterChange);
     }
     
     // Notification close button
@@ -232,23 +234,24 @@ function startTypingAnimation() {
             if (index < text.length) {
                 typingText.textContent += text.charAt(index);
                 index++;
-                setTimeout(typeChar, text.charAt(index) === " " ? 200 : 100);
+                // Faster typing: 50ms per character, 100ms for spaces
+                setTimeout(typeChar, text.charAt(index - 1) === " " ? 100 : 50);
             } else {
                 // Pause before erasing
                 isTyping = false;
-                setTimeout(typeChar, 3000);
+                setTimeout(typeChar, 2500);
             }
         } else {
             // Erasing phase - erase all at once
             typingText.textContent = "";
             index = 0;
             isTyping = true;
-            setTimeout(typeChar, 1000); // Pause before retyping
+            setTimeout(typeChar, 200); // Pause before retyping
         }
     }
     
     // Start typing animation after a short delay
-    setTimeout(typeChar, 1000);
+    setTimeout(typeChar, 200);
 }
 // Setup form validation
 function setupFormValidation() {
@@ -474,10 +477,18 @@ async function loadJobs(page = 1) {
     try {
         showLoading(true);
         
+        // Build query params without datePosted (we'll filter client-side)
+        const apiFilters = {
+            search: currentFilters.search,
+            location: currentFilters.location,
+            type: currentFilters.type,
+            category: currentFilters.category
+        };
+        
         const queryParams = new URLSearchParams({
             page: page,
             pageSize: 12,
-            ...currentFilters
+            ...apiFilters
         });
 
         const response = await fetch(`${API_BASE_URL}/api/jobs?${queryParams}`);
@@ -487,10 +498,20 @@ async function loadJobs(page = 1) {
         }
 
         const data = await response.json();
-        allJobs = data.jobs;
+        let jobs = data.jobs;
+        
+        // Apply date filter client-side
+        if (currentFilters.datePosted) {
+            jobs = filterByDate(jobs, currentFilters.datePosted);
+        }
+        
+        allJobs = jobs;
         
         displayJobs(allJobs);
         displayPagination(data.pagination);
+        
+        // Update category counts (fetch all jobs for accurate counts)
+        updateCategoryCountsFromAPI();
         
         if (allJobs.length === 0) {
             showEmptyState();
@@ -503,6 +524,47 @@ async function loadJobs(page = 1) {
         showNotification('Failed to load jobs. Please try again later.', 'error');
     } finally {
         showLoading(false);
+    }
+}
+
+// Filter jobs by posted date
+function filterByDate(jobs, dateFilter) {
+    const now = new Date();
+    let cutoffDate = new Date();
+    
+    switch(dateFilter) {
+        case '24h':
+            cutoffDate.setHours(now.getHours() - 24);
+            break;
+        case '7d':
+            cutoffDate.setDate(now.getDate() - 7);
+            break;
+        case '30d':
+            cutoffDate.setDate(now.getDate() - 30);
+            break;
+        case '90d':
+            cutoffDate.setDate(now.getDate() - 90);
+            break;
+        default:
+            return jobs;
+    }
+    
+    return jobs.filter(job => {
+        const jobDate = new Date(job.createdAt);
+        return jobDate >= cutoffDate;
+    });
+}
+
+// Update category counts from API
+async function updateCategoryCountsFromAPI() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/jobs?pageSize=1000`);
+        if (response.ok) {
+            const data = await response.json();
+            updateCategoryCounts(data.jobs);
+        }
+    } catch (error) {
+        console.error('Error updating category counts:', error);
     }
 }
 
@@ -702,10 +764,14 @@ function handleSearch() {
 // Handle filter changes
 function handleFilterChange() {
     const jobTypeFilter = document.getElementById("typeFilter");
-    const categoryFilter = document.getElementById("categoryFilter");
+    const dateFilter = document.getElementById("dateFilter");
     currentFilters.location = locationFilter.value;
     currentFilters.type = jobTypeFilter ? jobTypeFilter.value : '';
-    currentFilters.category = categoryFilter ? categoryFilter.value : '';
+    currentFilters.datePosted = dateFilter ? dateFilter.value : '';
+    
+    // Update sidebar active state
+    updateSidebarActiveState(currentFilters.category);
+    
     currentPage = 1;
     loadJobs(currentPage);
 }
@@ -713,13 +779,14 @@ function handleFilterChange() {
 // Clear all filters
 function clearFilters() {
     const jobTypeFilter = document.getElementById("typeFilter");
-    const categoryFilter = document.getElementById("categoryFilter");
+    const dateFilter = document.getElementById("dateFilter");
     
     currentFilters = {
         search: '',
         location: '',
         type: '',
-        category: ''
+        category: '',
+        datePosted: ''
     };
     
     searchInput.value = '';
@@ -727,9 +794,12 @@ function clearFilters() {
     if (jobTypeFilter) {
         jobTypeFilter.value = '';
     }
-    if (categoryFilter) {
-        categoryFilter.value = '';
+    if (dateFilter) {
+        dateFilter.value = '';
     }
+    
+    // Reset sidebar to "All Categories"
+    updateSidebarActiveState('');
     
     currentPage = 1;
     loadJobs(currentPage);
@@ -960,6 +1030,62 @@ function debounce(func, wait) {
         clearTimeout(timeout);
         timeout = setTimeout(later, wait);
     };
+}
+
+// Setup category filters in sidebar
+function setupCategoryFilters() {
+    const categoryItems = document.querySelectorAll('.category-item');
+    
+    categoryItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const category = this.getAttribute('data-category');
+            
+            // Update active state
+            categoryItems.forEach(cat => cat.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Update filter and reload
+            currentFilters.category = category;
+            currentPage = 1;
+            loadJobs(currentPage);
+        });
+    });
+}
+
+// Update category counts in sidebar
+function updateCategoryCounts(jobs) {
+    // Count jobs by category
+    const categoryCounts = {
+        all: jobs.length,
+        devops: jobs.filter(job => job.category === 'DevOps').length,
+        fullstack: jobs.filter(job => job.category === 'Full Stack Development').length,
+        datascience: jobs.filter(job => job.category === 'Data Science').length
+    };
+    
+    // Update counts in sidebar
+    const countAll = document.getElementById('homeCountAll');
+    const countDevOps = document.getElementById('homeCountDevOps');
+    const countFullStack = document.getElementById('homeCountFullStack');
+    const countDataScience = document.getElementById('homeCountDataScience');
+    
+    if (countAll) countAll.textContent = categoryCounts.all;
+    if (countDevOps) countDevOps.textContent = categoryCounts.devops;
+    if (countFullStack) countFullStack.textContent = categoryCounts.fullstack;
+    if (countDataScience) countDataScience.textContent = categoryCounts.datascience;
+}
+
+// Update sidebar active state based on category
+function updateSidebarActiveState(category) {
+    const categoryItems = document.querySelectorAll('.category-item');
+    
+    categoryItems.forEach(item => {
+        const itemCategory = item.getAttribute('data-category');
+        if (itemCategory === category) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+    });
 }
 
 // Global functions (accessible from HTML)

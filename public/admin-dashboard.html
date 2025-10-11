@@ -36,9 +36,61 @@
 
     <!-- Main Content -->
     <main class="main">
-        <div class="container">
-            <!-- Dashboard Stats -->
-            <section class="stats-section">
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h3>Categories</h3>
+                </div>
+                
+                <nav class="category-nav">
+                    <button class="category-item active" data-category="" id="categoryAll">
+                        <div class="category-icon">
+                            <i class="fas fa-th-large"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">All Categories</span>
+                            <span class="category-count" id="countAll">0</span>
+                        </div>
+                    </button>
+                    
+                    <button class="category-item" data-category="DevOps" id="categoryDevOps">
+                        <div class="category-icon devops">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">DevOps</span>
+                            <span class="category-count" id="countDevOps">0</span>
+                        </div>
+                    </button>
+                    
+                    <button class="category-item" data-category="Full Stack Development" id="categoryFullStack">
+                        <div class="category-icon full-stack">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">Full Stack Development</span>
+                            <span class="category-count" id="countFullStack">0</span>
+                        </div>
+                    </button>
+                    
+                    <button class="category-item" data-category="Data Science" id="categoryDataScience">
+                        <div class="category-icon data-science">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="category-info">
+                            <span class="category-name">Data Science</span>
+                            <span class="category-count" id="countDataScience">0</span>
+                        </div>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <div class="main-content">
+                <div class="container">
+                    <!-- Dashboard Stats -->
+                    <section class="stats-section">
                 <div class="stat-card">
                     <div class="stat-icon">
                         <i class="fas fa-briefcase"></i>
@@ -160,6 +212,8 @@
                     <!-- Pagination will be generated here -->
                 </div>
             </section>
+                </div>
+            </div>
         </div>
     </main>
 

@@ -96,6 +96,9 @@ function setupEventListeners() {
     document.getElementById('adminCategoryFilter').addEventListener('change', handleFilterChange);
     document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
     
+    // Sidebar category filters
+    setupCategoryFilters();
+    
     // Job form
     document.getElementById('jobForm').addEventListener('submit', handleJobSubmit);
     document.getElementById('cancelBtn').addEventListener('click', closeJobModal);
@@ -133,6 +136,27 @@ function setupEventListeners() {
     
     // Notification close button
     document.querySelector('.notification-close').addEventListener('click', hideNotification);
+}
+
+// Setup category filters in sidebar
+function setupCategoryFilters() {
+    const categoryItems = document.querySelectorAll('.category-item');
+    
+    categoryItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const category = this.getAttribute('data-category');
+            
+            // Update active state
+            categoryItems.forEach(cat => cat.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Update filter and reload
+            currentFilters.category = category;
+            document.getElementById('adminCategoryFilter').value = category;
+            currentPage = 1;
+            loadJobs(currentPage);
+        });
+    });
 }
 
 // Handle logout
@@ -210,9 +234,29 @@ async function updateStats() {
         const locs = new Set(jobs.map(job => job.location));
         document.getElementById('totalLocations').textContent = locs.size;
         
+        // Update category counts in sidebar
+        updateCategoryCounts(jobs);
+        
     } catch (error) {
         console.error('Error updating stats:', error);
     }
+}
+
+// Update category counts in sidebar
+function updateCategoryCounts(jobs) {
+    // Count jobs by category
+    const categoryCounts = {
+        all: jobs.length,
+        devops: jobs.filter(job => job.category === 'DevOps').length,
+        fullstack: jobs.filter(job => job.category === 'Full Stack Development').length,
+        datascience: jobs.filter(job => job.category === 'Data Science').length
+    };
+    
+    // Update counts in sidebar
+    document.getElementById('countAll').textContent = categoryCounts.all;
+    document.getElementById('countDevOps').textContent = categoryCounts.devops;
+    document.getElementById('countFullStack').textContent = categoryCounts.fullstack;
+    document.getElementById('countDataScience').textContent = categoryCounts.datascience;
 }
 
 // Display jobs in table
@@ -442,8 +486,26 @@ function handleFilterChange() {
     currentFilters.location = document.getElementById('adminLocationFilter').value;
     currentFilters.type = document.getElementById('adminTypeFilter').value;
     currentFilters.category = document.getElementById('adminCategoryFilter').value;
+    
+    // Update sidebar active state
+    updateSidebarActiveState(currentFilters.category);
+    
     currentPage = 1;
     loadJobs(currentPage);
+}
+
+// Update sidebar active state based on category
+function updateSidebarActiveState(category) {
+    const categoryItems = document.querySelectorAll('.category-item');
+    
+    categoryItems.forEach(item => {
+        const itemCategory = item.getAttribute('data-category');
+        if (itemCategory === category) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+    });
 }
 
 // Clear all filters
@@ -459,6 +521,9 @@ function clearFilters() {
     document.getElementById('adminLocationFilter').value = '';
     document.getElementById('adminTypeFilter').value = '';
     document.getElementById('adminCategoryFilter').value = '';
+    
+    // Reset sidebar to "All Categories"
+    updateSidebarActiveState('');
     
     currentPage = 1;
     loadJobs(currentPage);
