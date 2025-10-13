@@ -117,13 +117,19 @@ function setupEventListeners() {
         clearFiltersBtn.addEventListener("click", clearFilters);
     }
     
-    // Modal close button
-    const modalClose = document.querySelector(".modal-close");
-    if (modalClose) {
-        modalClose.addEventListener("click", closeModal);
+    // Job modal close buttons
+    const closeJobModalBtn = document.getElementById("closeJobModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    
+    if (closeJobModalBtn) {
+        closeJobModalBtn.addEventListener("click", closeModal);
     }
     
-    // Close modal on outside click
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener("click", closeModal);
+    }
+    
+    // Close job modal on outside click
     if (jobModal) {
         jobModal.addEventListener("click", (e) => {
             if (e.target === jobModal) {
@@ -504,12 +510,20 @@ function populateModal(job) {
         day: 'numeric'
     });
     
+    // Populate title
     document.getElementById('modalTitle').textContent = job.title;
+    
+    // Populate job information
     document.getElementById('modalCompany').textContent = job.company;
     document.getElementById('modalLocation').textContent = job.location;
+    document.getElementById('modalCategory').textContent = job.category || 'Not specified';
     document.getElementById('modalJobType').textContent = job.jobType;
     document.getElementById('modalExperience').textContent = job.experience;
-    document.getElementById('modalFullDescription').textContent = job.fullDescription;
+    document.getElementById('modalPostedDate').textContent = postedDate;
+    
+    // Populate description with proper formatting
+    const descriptionElement = document.getElementById('modalFullDescription');
+    descriptionElement.innerHTML = formatJobDescription(job.fullDescription);
     
     // Handle salary display
     const salaryContainer = document.getElementById('modalSalaryContainer');
@@ -525,6 +539,29 @@ function populateModal(job) {
     // Apply button
     const applyBtn = document.getElementById('modalApplyBtn');
     applyBtn.href = job.applyLink;
+}
+
+// Format job description with proper line breaks and formatting
+function formatJobDescription(description) {
+    if (!description) return '';
+    
+    // Replace line breaks with <br> tags
+    let formatted = description.replace(/\n/g, '<br>');
+    
+    // Format bullet points (lines starting with - or *)
+    formatted = formatted.replace(/^- (.+)/gm, '<li>$1</li>');
+    formatted = formatted.replace(/^\* (.+)/gm, '<li>$1</li>');
+    
+    // Wrap lists in <ul> tags
+    if (formatted.includes('<li>')) {
+        formatted = formatted.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+    }
+    
+    // Bold text between ** or __
+    formatted = formatted.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    formatted = formatted.replace(/__(.+?)__/g, '<strong>$1</strong>');
+    
+    return formatted;
 }
 
 // Close modal
