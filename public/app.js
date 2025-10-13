@@ -18,22 +18,11 @@ const API_BASE_URL = window.location.origin;
 // DOM Elements
 const adminToggle = document.getElementById('adminToggle');
 const adminLoginModal = document.getElementById('adminLoginModal');
-const adminDashboardModal = document.getElementById('adminDashboardModal');
-const adminJobFormModal = document.getElementById('adminJobFormModal');
 const closeAdminLoginModal = document.getElementById('closeAdminLoginModal');
-const closeAdminDashboardModal = document.getElementById('closeAdminDashboardModal');
-const closeAdminJobFormModal = document.getElementById('closeAdminJobFormModal');
 const loginForm = document.getElementById('loginForm');
-const jobForm = document.getElementById('jobForm');
-const cancelBtn = document.getElementById('cancelBtn');
 const cancelLoginBtn = document.getElementById('cancelLoginBtn');
-const postJobBtn = document.getElementById('postJobBtn');
-const exportJobsBtn = document.getElementById('exportJobsBtn');
-const logoutBtn = document.getElementById('logoutBtn');
-const adminName = document.getElementById('adminName');
 const searchInput = document.getElementById('searchInput');
 const locationFilter = document.getElementById('locationFilter');
-const typeFilter = document.getElementById('typeFilter');
 const jobsGrid = document.getElementById('jobsGrid');
 const loadingState = document.getElementById('loadingState');
 const emptyState = document.getElementById('emptyState');
@@ -45,7 +34,6 @@ const notification = document.getElementById('notification');
 document.addEventListener('DOMContentLoaded', function() {
     initializeApp();
     setupEventListeners();
-    setupFormValidation();
 });
 
 // Initialize the application
@@ -71,65 +59,22 @@ function setupEventListeners() {
     
     // Cancel login button
     if (cancelLoginBtn) {
-        cancelLoginBtn.addEventListener("click", closeAdminLoginModalHandler);
+        cancelLoginBtn.addEventListener("click", closeLoginModal);
     }
     
-    // Close admin modals
-    if (closeAdminLoginModal) {
-        closeAdminLoginModal.addEventListener("click", closeAdminLoginModalHandler);
+    // Close admin login modal button
+    const closeLoginBtn = document.getElementById('closeAdminLoginModal');
+    if (closeLoginBtn) {
+        closeLoginBtn.addEventListener("click", closeLoginModal);
     }
     
-    if (closeAdminDashboardModal) {
-        closeAdminDashboardModal.addEventListener("click", closeAdminDashboardModalHandler);
-    }
-    
-    if (closeAdminJobFormModal) {
-        closeAdminJobFormModal.addEventListener("click", closeAdminJobFormModalHandler);
-    }
-    
-    // Close modals on outside click
+    // Close modal on outside click
     if (adminLoginModal) {
         adminLoginModal.addEventListener("click", (e) => {
             if (e.target === adminLoginModal) {
-                closeAdminLoginModalHandler();
+                closeLoginModal();
             }
         });
-    }
-    
-    if (adminDashboardModal) {
-        adminDashboardModal.addEventListener("click", (e) => {
-            if (e.target === adminDashboardModal) {
-                closeAdminDashboardModalHandler();
-            }
-        });
-    }
-    
-    if (adminJobFormModal) {
-        adminJobFormModal.addEventListener("click", (e) => {
-            if (e.target === adminJobFormModal) {
-                closeAdminJobFormModalHandler();
-            }
-        });
-    }
-    
-    // Job form cancel button
-    if (cancelBtn) {
-        cancelBtn.addEventListener("click", closeAdminJobFormModalHandler);
-    }
-    
-    // Post job button
-    if (postJobBtn) {
-        postJobBtn.addEventListener("click", showJobFormModal);
-    }
-    
-    // Export jobs button
-    if (exportJobsBtn) {
-        exportJobsBtn.addEventListener("click", exportJobs);
-    }
-    
-    // Logout button
-    if (logoutBtn) {
-        logoutBtn.addEventListener("click", logout);
     }
     
     // Search input
@@ -166,11 +111,6 @@ function setupEventListeners() {
         });
     }
     
-    // Job form submission
-    if (jobForm) {
-        jobForm.addEventListener("submit", handleJobSubmission);
-    }
-    
     // Clear filters button
     const clearFiltersBtn = document.getElementById("clearFilters");
     if (clearFiltersBtn) {
@@ -192,28 +132,11 @@ function setupEventListeners() {
         });
     }
     
-    // Character count for textareas
-    const shortDescription = document.getElementById("shortDescription");
-    const fullDescription = document.getElementById("fullDescription");
-    
-    if (shortDescription) {
-        shortDescription.addEventListener("input", updateCharCount);
-    }
-    
-    if (fullDescription) {
-        fullDescription.addEventListener("input", updateCharCount);
-    }
-    
     // Keyboard navigation (ESC key to close modals)
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-            // Close admin modals
             if (adminLoginModal && adminLoginModal.style.display === "block") {
-                closeAdminLoginModalHandler();
-            } else if (adminDashboardModal && adminDashboardModal.style.display === "block") {
-                closeAdminDashboardModalHandler();
-            } else if (adminJobFormModal && adminJobFormModal.style.display === "block") {
-                closeAdminJobFormModalHandler();
+                closeLoginModal();
             } else if (jobModal && jobModal.style.display === "block") {
                 closeModal();
             }
@@ -252,15 +175,6 @@ function startTypingAnimation() {
     
     // Start typing animation after a short delay
     setTimeout(typeChar, 200);
-}
-// Setup form validation
-function setupFormValidation() {
-    const inputs = jobForm.querySelectorAll('input, select, textarea');
-    
-    inputs.forEach(input => {
-        input.addEventListener('blur', validateField);
-        input.addEventListener('input', clearFieldError);
-    });
 }
 
 // Check admin authentication
@@ -315,68 +229,24 @@ function toggleAdminModal() {
 
 // Show admin login modal
 function showAdminLoginModal() {
-    closeAllAdminModals();
-    adminLoginModal.style.display = 'block';
-    adminLoginModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-}
-
-// Show admin dashboard modal
-function showAdminDashboardModal() {
-    closeAllAdminModals();
-    adminDashboardModal.style.display = 'block';
-    adminDashboardModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-}
-
-// Show job form modal
-function showJobFormModal() {
-    closeAllAdminModals();
-    adminJobFormModal.style.display = 'block';
-    adminJobFormModal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    if (adminLoginModal) {
+        adminLoginModal.style.display = 'block';
+        adminLoginModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
 }
 
 // Close admin login modal
-function closeAdminLoginModalHandler() {
-    adminLoginModal.style.display = 'none';
-    adminLoginModal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = 'auto';
-    loginForm.reset();
-    clearLoginErrors();
-}
-
-// Close admin dashboard modal
-function closeAdminDashboardModalHandler() {
-    adminDashboardModal.style.display = 'none';
-    adminDashboardModal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = 'auto';
-}
-
-// Close admin job form modal
-function closeAdminJobFormModalHandler() {
-    adminJobFormModal.style.display = 'none';
-    adminJobFormModal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = 'auto';
-    jobForm.reset();
-    clearAllErrors();
-    updateCharCount();
-}
-
-// Close all admin modals
-function closeAllAdminModals() {
+function closeLoginModal() {
     if (adminLoginModal) {
         adminLoginModal.style.display = 'none';
         adminLoginModal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = 'auto';
     }
-    if (adminDashboardModal) {
-        adminDashboardModal.style.display = 'none';
-        adminDashboardModal.setAttribute('aria-hidden', 'true');
+    if (loginForm) {
+        loginForm.reset();
     }
-    if (adminJobFormModal) {
-        adminJobFormModal.style.display = 'none';
-        adminJobFormModal.setAttribute('aria-hidden', 'true');
-    }
+    clearLoginErrors();
 }
 
 // Clear login errors
@@ -431,46 +301,6 @@ async function handleLogin(e) {
     }
 }
 
-// Handle logout
-function logout() {
-    adminToken = null;
-    currentAdmin = null;
-    localStorage.removeItem('adminToken');
-    closeAllAdminModals();
-    updateAdminUI();
-    showNotification('Logged out successfully', 'info');
-}
-
-// Export jobs (admin only)
-async function exportJobs() {
-    try {
-        const response = await fetch(`${API_BASE_URL}/api/admin/jobs/export`, {
-            headers: {
-                'Authorization': `Bearer ${adminToken}`
-            }
-        });
-        
-        if (!response.ok) {
-            throw new Error('Failed to export jobs');
-        }
-        
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cloudblitz-jobs-export.csv';
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-        
-        showNotification('Jobs exported successfully!', 'success');
-        
-    } catch (error) {
-        console.error('Error exporting jobs:', error);
-        showNotification('Failed to export jobs', 'error');
-    }
-}
 
 // Load jobs from API
 async function loadJobs(page = 1) {
@@ -704,55 +534,6 @@ function closeModal() {
     document.body.style.overflow = 'auto';
 }
 
-// Handle job submission
-async function handleJobSubmission(e) {
-    e.preventDefault();
-    
-    // Validate form
-    if (!validateForm()) {
-        return;
-    }
-    
-    const formData = new FormData(jobForm);
-    const jobData = {
-        title: formData.get('title'),
-        company: formData.get('company'),
-        location: formData.get('location'),
-        jobType: formData.get('jobType'),
-        experience: formData.get('experience'),
-        salary: formData.get('salary') || '',
-        shortDescription: formData.get('shortDescription'),
-        fullDescription: formData.get('fullDescription'),
-        applyLink: formData.get('applyLink')
-    };
-    
-    try {
-        const response = await fetch(`${API_BASE_URL}/api/jobs`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${adminToken}`
-            },
-            body: JSON.stringify(jobData)
-        });
-        
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Failed to create job');
-        }
-        
-        const result = await response.json();
-        
-        showNotification('Job posted successfully!', 'success');
-        closeAdminJobFormModalHandler();
-        showAdminDashboardModal();
-        loadJobs(1); // Reload first page to show new job
-        
-    } catch (error) {
-        console.error('Error creating job:', error);
-        showNotification(error.message, 'error');
-    }
-}
 
 // Handle search
 function handleSearch() {
@@ -877,109 +658,6 @@ function hideEmptyState() {
     jobsGrid.style.display = 'grid';
 }
 
-// Form validation
-function validateForm() {
-    let isValid = true;
-    const inputs = jobForm.querySelectorAll('input[required], select[required], textarea[required]');
-    
-    inputs.forEach(input => {
-        if (!validateField(input)) {
-            isValid = false;
-        }
-    });
-    
-    return isValid;
-}
-
-// Validate individual field
-function validateField(input) {
-    const value = input.value.trim();
-    const fieldName = input.name;
-    const errorElement = document.getElementById(`${fieldName}Error`);
-    
-    // Clear previous error
-    clearFieldError(input);
-    
-    // Required field validation
-    if (input.hasAttribute('required') && !value) {
-        showFieldError(input, `${getFieldLabel(input)} is required`);
-        return false;
-    }
-    
-    // URL validation for apply link
-    if (fieldName === 'applyLink' && value) {
-        const urlPattern = /^https?:\/\/.+/;
-        if (!urlPattern.test(value)) {
-            showFieldError(input, 'Please enter a valid URL starting with http:// or https://');
-            return false;
-        }
-    }
-    
-    // Length validation
-    if (input.hasAttribute('maxlength')) {
-        const maxLength = parseInt(input.getAttribute('maxlength'));
-        if (value.length > maxLength) {
-            showFieldError(input, `${getFieldLabel(input)} cannot exceed ${maxLength} characters`);
-            return false;
-        }
-    }
-    
-    return true;
-}
-
-// Show field error
-function showFieldError(input, message) {
-    const errorElement = document.getElementById(`${input.name}Error`);
-    if (errorElement) {
-        errorElement.textContent = message;
-        input.classList.add('error');
-    }
-}
-
-// Clear field error
-function clearFieldError(input) {
-    const errorElement = document.getElementById(`${input.name}Error`);
-    if (errorElement) {
-        errorElement.textContent = '';
-        input.classList.remove('error');
-    }
-}
-
-// Clear all errors
-function clearAllErrors() {
-    const errorElements = jobForm.querySelectorAll('.error-message');
-    const errorInputs = jobForm.querySelectorAll('.error');
-    
-    errorElements.forEach(element => {
-        element.textContent = '';
-    });
-    
-    errorInputs.forEach(input => {
-        input.classList.remove('error');
-    });
-}
-
-// Get field label
-function getFieldLabel(input) {
-    const label = jobForm.querySelector(`label[for="${input.id}"]`);
-    return label ? label.textContent.replace(' *', '') : input.name;
-}
-
-// Update character count
-function updateCharCount() {
-    const shortDesc = document.getElementById('shortDescription');
-    const fullDesc = document.getElementById('fullDescription');
-    const shortCount = document.getElementById('shortDescCount');
-    const fullCount = document.getElementById('fullDescCount');
-    
-    if (shortCount) {
-        shortCount.textContent = shortDesc.value.length;
-    }
-    
-    if (fullCount) {
-        fullCount.textContent = fullDesc.value.length;
-    }
-}
 
 // Show notification
 function showNotification(message, type = "info") {
