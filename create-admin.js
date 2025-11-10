@@ -1,75 +1,14 @@
-const mongoose = require('mongoose');
 require('dotenv').config();
+const { connectDB, disconnectDB } = require('./config/db');
+const Admin = require('./models/Admin');
 
 // Connect to MongoDB
 const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://username:password@cluster.mongodb.net/cloudblitz-dashboard?retryWrites=true&w=majority';
 
-// Admin Schema (same as in server.js)
-const adminSchema = new mongoose.Schema({
-    username: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true
-    },
-    email: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true,
-        lowercase: true
-    },
-    password: {
-        type: String,
-        required: true
-    },
-    name: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    role: {
-        type: String,
-        enum: ['admin', 'super_admin'],
-        default: 'admin'
-    },
-    isActive: {
-        type: Boolean,
-        default: true
-    },
-    lastLogin: {
-        type: Date
-    }
-}, {
-    timestamps: true
-});
-
-// Hash password before saving
-const bcrypt = require('bcryptjs');
-adminSchema.pre('save', async function(next) {
-    if (!this.isModified('password')) return next();
-    
-    try {
-        const salt = await bcrypt.genSalt(10);
-        this.password = await bcrypt.hash(this.password, salt);
-        next();
-    } catch (error) {
-        next(error);
-    }
-});
-
-const Admin = mongoose.model('Admin', adminSchema);
-
 async function createAdminUser() {
     try {
         console.log('🌱 Connecting to MongoDB...');
-        
-        await mongoose.connect(mongoUri, {
-            useNewUrlParser: true,
-            useUnifiedTopology: true,
-            serverSelectionTimeoutMS: 5000,
-        });
-
+        await connectDB(mongoUri);
         console.log('✅ Connected to MongoDB successfully!');
 
         // Check if admin already exists
@@ -102,17 +41,9 @@ async function createAdminUser() {
 
     } catch (error) {
         console.error('❌ Error creating admin user:', error.message);
-        
-        if (error.name === 'MongooseServerSelectionError') {
-            console.log('\n🔧 MongoDB Atlas Connection Troubleshooting:');
-            console.log('1. Check if your IP is whitelisted in MongoDB Atlas Network Access');
-            console.log('2. Verify username and password in your connection string');
-            console.log('3. Ensure your Atlas cluster is active and running');
-            console.log('4. Check your connection string format in .env file');
-        }
     } finally {
         try {
-            await mongoose.disconnect();
+            await disconnectDB();
             console.log('🔌 Disconnected from MongoDB');
         } catch (disconnectError) {
             console.log('Disconnect error:', disconnectError.message);

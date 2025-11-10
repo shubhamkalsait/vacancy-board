@@ -1,77 +1,9 @@
-const mongoose = require('mongoose');
 require('dotenv').config();
+const { connectDB, disconnectDB } = require('./config/db');
+const Job = require('./models/Job');
 
 // Connect to MongoDB
 const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://username:password@cluster.mongodb.net/cloudblitz-dashboard?retryWrites=true&w=majority';
-
-// Job Schema (same as in server.js)
-const jobSchema = new mongoose.Schema({
-    title: {
-        type: String,
-        required: true,
-        trim: true,
-        maxlength: 100
-    },
-    company: {
-        type: String,
-        required: true,
-        trim: true,
-        maxlength: 50
-    },
-    location: {
-        type: String,
-        required: true,
-        trim: true,
-        maxlength: 50
-    },
-    jobType: {
-        type: String,
-        required: true,
-        enum: ['Full-time', 'Part-time', 'Contract']
-    },
-    experience: {
-        type: String,
-        required: true,
-        trim: true,
-        maxlength: 50
-    },
-    salary: {
-        type: String,
-        trim: true,
-        maxlength: 50
-    },
-    shortDescription: {
-        type: String,
-        required: true,
-        trim: true,
-        maxlength: 200
-    },
-    fullDescription: {
-        type: String,
-        required: true,
-        trim: true,
-        maxlength: 2000
-    },
-    applyLink: {
-        type: String,
-        required: true,
-        trim: true,
-        validate: {
-            validator: function(v) {
-                return /^https?:\/\/.+/.test(v);
-            },
-            message: 'Apply link must be a valid URL starting with http:// or https://'
-        }
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
-    }
-}, {
-    timestamps: true
-});
-
-const Job = mongoose.model('Job', jobSchema);
 
 // Sample job data
 const sampleJobs = [
@@ -80,6 +12,8 @@ const sampleJobs = [
         company: "CloudBlitz Technologies",
         location: "Mumbai, India",
         jobType: "Full-time",
+        visibility: "External",
+        category: "Full Stack Development",
         experience: "5-8 years",
         salary: "₹15,00,000 - ₹25,00,000",
         shortDescription: "Join our dynamic team to build scalable web applications using modern technologies like React, Node.js, and cloud platforms.",
@@ -113,6 +47,8 @@ Benefits:
         company: "TechCorp Solutions",
         location: "Bangalore, India",
         jobType: "Full-time",
+        visibility: "External",
+        category: "DevOps",
         experience: "3-6 years",
         salary: "₹12,00,000 - ₹20,00,000",
         shortDescription: "Help us build and maintain robust infrastructure and deployment pipelines for our cloud-native applications.",
@@ -145,6 +81,8 @@ Benefits:
         company: "DesignStudio Pro",
         location: "Delhi, India",
         jobType: "Contract",
+        visibility: "External",
+        category: "Other",
         experience: "2-4 years",
         salary: "₹8,00,000 - ₹15,00,000",
         shortDescription: "Create beautiful and intuitive user experiences for web and mobile applications.",
@@ -177,6 +115,8 @@ Benefits:
         company: "Analytics Inc",
         location: "Hyderabad, India",
         jobType: "Full-time",
+        visibility: "External",
+        category: "Data Science",
         experience: "4-7 years",
         salary: "₹18,00,000 - ₹30,00,000",
         shortDescription: "Transform data into actionable insights and build machine learning models to drive business decisions.",
@@ -209,6 +149,8 @@ Benefits:
         company: "InnovateTech",
         location: "Pune, India",
         jobType: "Full-time",
+        visibility: "External",
+        category: "Other",
         experience: "6-10 years",
         salary: "₹25,00,000 - ₹40,00,000",
         shortDescription: "Lead product strategy and development for our SaaS platform, driving innovation and user growth.",
@@ -242,6 +184,8 @@ Benefits:
         company: "WebCraft Solutions",
         location: "Chennai, India",
         jobType: "Part-time",
+        visibility: "External",
+        category: "Full Stack Development",
         experience: "2-4 years",
         salary: "₹6,00,000 - ₹10,00,000",
         shortDescription: "Build responsive and interactive user interfaces using modern frontend technologies.",
@@ -274,6 +218,8 @@ Benefits:
         company: "ServerLogic",
         location: "Gurgaon, India",
         jobType: "Full-time",
+        visibility: "External",
+        category: "Full Stack Development",
         experience: "3-5 years",
         salary: "₹12,00,000 - ₹18,00,000",
         shortDescription: "Design and develop robust backend services and APIs for our enterprise applications.",
@@ -307,6 +253,8 @@ Benefits:
         company: "QualityFirst",
         location: "Noida, India",
         jobType: "Contract",
+        visibility: "External",
+        category: "Other",
         experience: "2-4 years",
         salary: "₹8,00,000 - ₹12,00,000",
         shortDescription: "Ensure software quality through comprehensive testing strategies and automated test frameworks.",
@@ -340,6 +288,8 @@ Benefits:
         company: "CloudScale Solutions",
         location: "Mumbai, India",
         jobType: "Full-time",
+        visibility: "External",
+        category: "DevOps",
         experience: "8-12 years",
         salary: "₹35,00,000 - ₹50,00,000",
         shortDescription: "Design and implement cloud-native architectures for enterprise-scale applications.",
@@ -373,6 +323,8 @@ Benefits:
         company: "AppWorks Studio",
         location: "Kolkata, India",
         jobType: "Full-time",
+        visibility: "External",
+        category: "Other",
         experience: "3-6 years",
         salary: "₹10,00,000 - ₹18,00,000",
         shortDescription: "Build native and cross-platform mobile applications for iOS and Android platforms.",
@@ -406,13 +358,7 @@ Benefits:
 async function seedDatabase() {
     try {
         console.log('🌱 Connecting to MongoDB...');
-        
-        await mongoose.connect(mongoUri, {
-            useNewUrlParser: true,
-            useUnifiedTopology: true,
-            serverSelectionTimeoutMS: 5000,
-        });
-
+        await connectDB(mongoUri);
         console.log('✅ Connected to MongoDB successfully!');
 
         // Clear existing jobs
@@ -436,17 +382,9 @@ async function seedDatabase() {
 
     } catch (error) {
         console.error('❌ Error seeding database:', error.message);
-        
-        if (error.name === 'MongooseServerSelectionError') {
-            console.log('\n🔧 MongoDB Atlas Connection Troubleshooting:');
-            console.log('1. Check if your IP is whitelisted in MongoDB Atlas Network Access');
-            console.log('2. Verify username and password in your connection string');
-            console.log('3. Ensure your Atlas cluster is active and running');
-            console.log('4. Check your connection string format in .env file');
-        }
     } finally {
         try {
-            await mongoose.disconnect();
+            await disconnectDB();
             console.log('🔌 Disconnected from MongoDB');
         } catch (disconnectError) {
             console.log('Disconnect error:', disconnectError.message);

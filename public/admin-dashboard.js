@@ -4,7 +4,8 @@ let currentFilters = {
     search: '',
     location: '',
     type: '',
-    category: ''
+    category: '',
+    visibility: ''
 };
 let allJobs = [];
 let locations = new Set();
@@ -94,6 +95,7 @@ function setupEventListeners() {
     document.getElementById('adminLocationFilter').addEventListener('change', handleFilterChange);
     document.getElementById('adminTypeFilter').addEventListener('change', handleFilterChange);
     document.getElementById('adminCategoryFilter').addEventListener('change', handleFilterChange);
+    document.getElementById('adminVisibilityFilter').addEventListener('change', handleFilterChange);
     document.getElementById('clearFiltersBtn').addEventListener('click', clearFilters);
     
     // Sidebar category filters
@@ -181,7 +183,8 @@ async function loadJobs(page = 1) {
             ...currentFilters
         });
 
-        const response = await fetch(`${API_BASE_URL}/api/jobs?${queryParams}`);
+        const headers = adminToken ? { 'Authorization': `Bearer ${adminToken}` } : {};
+        const response = await fetch(`${API_BASE_URL}/api/jobs?${queryParams}`, { headers });
         
         if (!response.ok) {
             throw new Error('Failed to fetch jobs');
@@ -213,7 +216,8 @@ async function loadJobs(page = 1) {
 async function updateStats() {
     try {
         // Fetch all jobs for stats
-        const response = await fetch(`${API_BASE_URL}/api/jobs?pageSize=1000`);
+        const headers = adminToken ? { 'Authorization': `Bearer ${adminToken}` } : {};
+        const response = await fetch(`${API_BASE_URL}/api/jobs?pageSize=1000`, { headers });
         const data = await response.json();
         const jobs = data.jobs;
         
@@ -285,8 +289,9 @@ function createJobRow(job) {
         day: 'numeric'
     });
     
-    const typeClass = job.jobType.toLowerCase().replace('-', '-');
+    const typeClass = job.jobType ? job.jobType.toLowerCase().replace(/\s+/g, '-') : '';
     const categoryClass = job.category ? job.category.toLowerCase().replace(/\s+/g, '-') : '';
+    const visibilityClass = job.visibility ? job.visibility.toLowerCase() : 'external';
     
     tr.innerHTML = `
         <td class="job-title-cell">${escapeHtml(job.title)}</td>
@@ -294,6 +299,7 @@ function createJobRow(job) {
         <td>${escapeHtml(job.location)}</td>
         <td><span class="job-category-badge ${categoryClass}">${escapeHtml(job.category || 'N/A')}</span></td>
         <td><span class="job-type-badge ${typeClass}">${job.jobType}</span></td>
+        <td><span class="job-visibility-badge ${visibilityClass}">${escapeHtml(job.visibility || 'External')}</span></td>
         <td>${postedDate}</td>
         <td>
             <div class="action-buttons">
@@ -317,6 +323,7 @@ function openAddJobModal() {
     document.getElementById('submitBtnText').textContent = 'Save Job';
     document.getElementById('jobForm').reset();
     document.getElementById('jobId').value = '';
+    document.getElementById('visibility').value = 'External';
     clearAllErrors();
     updateCharCount();
     openJobModal();
@@ -325,7 +332,8 @@ function openAddJobModal() {
 // Edit job
 window.editJob = async function(jobId) {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/jobs/${jobId}`);
+        const headers = adminToken ? { 'Authorization': `Bearer ${adminToken}` } : {};
+        const response = await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, { headers });
         
         if (!response.ok) {
             throw new Error('Failed to fetch job details');
@@ -343,6 +351,7 @@ window.editJob = async function(jobId) {
         document.getElementById('location').value = job.location;
         document.getElementById('jobType').value = job.jobType;
         document.getElementById('category').value = job.category || '';
+        document.getElementById('visibility').value = job.visibility || 'External';
         document.getElementById('experience').value = job.experience;
         document.getElementById('salary').value = job.salary || '';
         document.getElementById('shortDescription').value = job.shortDescription;
@@ -407,6 +416,7 @@ async function handleJobSubmit(e) {
         location: formData.get('location'),
         jobType: formData.get('jobType'),
         category: formData.get('category'),
+        visibility: formData.get('visibility') || 'External',
         experience: formData.get('experience'),
         salary: formData.get('salary') || '',
         shortDescription: formData.get('shortDescription'),
@@ -486,6 +496,7 @@ function handleFilterChange() {
     currentFilters.location = document.getElementById('adminLocationFilter').value;
     currentFilters.type = document.getElementById('adminTypeFilter').value;
     currentFilters.category = document.getElementById('adminCategoryFilter').value;
+    currentFilters.visibility = document.getElementById('adminVisibilityFilter').value;
     
     // Update sidebar active state
     updateSidebarActiveState(currentFilters.category);
@@ -514,13 +525,15 @@ function clearFilters() {
         search: '',
         location: '',
         type: '',
-        category: ''
+        category: '',
+        visibility: ''
     };
     
     document.getElementById('adminSearchInput').value = '';
     document.getElementById('adminLocationFilter').value = '';
     document.getElementById('adminTypeFilter').value = '';
     document.getElementById('adminCategoryFilter').value = '';
+    document.getElementById('adminVisibilityFilter').value = '';
     
     // Reset sidebar to "All Categories"
     updateSidebarActiveState('');

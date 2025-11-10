@@ -212,13 +212,31 @@ function checkAdminAuth() {
 
 // Update admin UI based on authentication status
 function updateAdminUI() {
+    if (!adminToggle) {
+        return;
+    }
+
+    const adminNameElement = document.getElementById('adminName');
+    const adminNameDisplay = document.getElementById('adminNameDisplay');
+
     if (currentAdmin) {
         adminToggle.innerHTML = '<i class="fas fa-user-shield"></i><span>Admin Dashboard</span>';
         adminToggle.setAttribute('aria-label', 'Open admin dashboard');
-        adminName.textContent = currentAdmin.name;
+        if (adminNameElement) {
+            adminNameElement.textContent = currentAdmin.name;
+        }
+        if (adminNameDisplay) {
+            adminNameDisplay.textContent = currentAdmin.name;
+        }
     } else {
         adminToggle.innerHTML = '<i class="fas fa-user-shield"></i><span>Admin Login</span>';
         adminToggle.setAttribute('aria-label', 'Admin login');
+        if (adminNameElement) {
+            adminNameElement.textContent = '';
+        }
+        if (adminNameDisplay) {
+            adminNameDisplay.textContent = '';
+        }
     }
 }
 
@@ -440,41 +458,45 @@ function createJobCard(job) {
         month: 'short',
         day: 'numeric'
     });
-    
     card.innerHTML = `
-        <div class="job-header">
-            <div>
-                <h3 class="job-title">${escapeHtml(job.title)}</h3>
-                <p class="job-company">${escapeHtml(job.company)}</p>
+        <div class="job-content">
+            <div class="job-top-row">
+                <div class="job-title-block">
+                    <h3 class="job-title">${escapeHtml(job.title)}</h3>
+                    <p class="job-company">${escapeHtml(job.company)}</p>
+                </div>
             </div>
-            <span class="job-type">${job.jobType}</span>
-        </div>
-        
-        <div class="job-meta">
-            <div class="job-meta-item">
-                <i class="fas fa-map-marker-alt"></i>
-                <span>${escapeHtml(job.location)}</span>
+
+            <div class="job-meta">
+                <div class="job-meta-item">
+                    <div class="meta-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="meta-text">${escapeHtml(job.location)}</div>
+                </div>
+                <div class="job-meta-item">
+                    <div class="meta-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="meta-text">${escapeHtml(job.experience)}</div>
+                </div>
+                ${job.salary ? `
+                <div class="job-meta-item">
+                    <div class="meta-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="meta-text">${escapeHtml(job.salary)}</div>
+                </div>
+                ` : ''}
             </div>
-            <div class="job-meta-item">
-                <i class="fas fa-user-tie"></i>
-                <span>${escapeHtml(job.experience)}</span>
+
+            <div class="job-footer">
+                <span class="job-date"><i class="fas fa-calendar-alt"></i> Posted ${postedDate}</span>
+                <a href="${job.applyLink}" target="_blank" rel="noopener noreferrer" class="btn btn-primary job-apply-btn" onclick="event.stopPropagation()">
+                    <i class="fas fa-external-link-alt"></i>
+                    Apply Now
+                </a>
             </div>
-            ${job.salary ? `
-            <div class="job-meta-item">
-                <i class="fas fa-dollar-sign"></i>
-                <span>${escapeHtml(job.salary)}</span>
-            </div>
-            ` : ''}
-        </div>
-        
-        <p class="job-description">${escapeHtml(job.shortDescription)}</p>
-        
-        <div class="job-footer">
-            <span class="job-date">Posted ${postedDate}</span>
-            <a href="${job.applyLink}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" onclick="event.stopPropagation()">
-                <i class="fas fa-external-link-alt"></i>
-                Apply
-            </a>
         </div>
     `;
     

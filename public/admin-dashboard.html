@@ -168,6 +168,11 @@
                         <option value="Full Stack Development">Full Stack Development</option>
                         <option value="Data Science">Data Science</option>
                     </select>
+                    <select id="adminVisibilityFilter">
+                        <option value="">All Audiences</option>
+                        <option value="External">External</option>
+                        <option value="Internal">Internal</option>
+                    </select>
                     <button id="clearFiltersBtn" class="btn btn-outline-sm">
                         <i class="fas fa-times"></i>
                         Clear
@@ -197,6 +202,7 @@
                                 <th>Location</th>
                                 <th>Category</th>
                                 <th>Type</th>
+                                <th>Audience</th>
                                 <th>Posted Date</th>
                                 <th>Actions</th>
                             </tr>
@@ -272,6 +278,15 @@
                                 <option value="Data Science">Data Science</option>
                             </select>
                             <div class="error-message" id="categoryError"></div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="visibility">Audience *</label>
+                            <select id="visibility" name="visibility" required>
+                                <option value="External">External (Public)</option>
+                                <option value="Internal">Internal (Students)</option>
+                            </select>
+                            <div class="error-message" id="visibilityError"></div>
                         </div>
                         
                         <div class="form-group">

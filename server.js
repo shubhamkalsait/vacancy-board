@@ -1,13 +1,20 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
+const { connectDB } = require('./config/db');
+const Job = require('./models/Job');
+const Admin = require('./models/Admin');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'development-secret';
+
+if (!process.env.JWT_SECRET) {
+    console.warn('⚠️  JWT_SECRET not set. Using insecure development secret. Set JWT_SECRET in your environment for production.');
+}
 
 // Middleware
 app.use(cors());
@@ -18,170 +25,46 @@ app.use(express.static('public'));
 const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://username:password@cluster.mongodb.net/cloudblitz-dashboard?retryWrites=true&w=majority';
 console.log('Attempting to connect to MongoDB...');
 
-mongoose.connect(mongoUri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000,
-});
-
-const db = mongoose.connection;
-db.on('error', (error) => {
-    console.error('❌ MongoDB connection error:', error.message);
-            if (error.name === 'MongooseServerSelectionError') {
-            console.log('\n🔧 MongoDB Atlas Connection Troubleshooting:');
-            console.log('1. Check if your IP is whitelisted in MongoDB Atlas Network Access');
-            console.log('2. Verify username and password in your connection string');
-            console.log('3. Ensure your Atlas cluster is active and running');
-            console.log('4. Check your connection string format in .env file');
-        }
-});
-db.once('open', () => {
-    console.log('✅ Connected to MongoDB successfully!');
-});
-
-// Job Schema
-const jobSchema = new mongoose.Schema({
-    title: {
-        type: String,
-        required: [true, 'Job title is required'],
-        trim: true,
-        maxlength: [100, 'Job title cannot exceed 100 characters']
-    },
-    company: {
-        type: String,
-        required: [true, 'Company name is required'],
-        trim: true,
-        maxlength: [50, 'Company name cannot exceed 50 characters']
-    },
-    location: {
-        type: String,
-        required: [true, 'Location is required'],
-        trim: true,
-        maxlength: [50, 'Location cannot exceed 50 characters']
-    },
-    jobType: {
-        type: String,
-        required: [true, 'Job type is required'],
-        enum: {
-            values: ['Full-time', 'Part-time', 'Contract'],
-            message: 'Job type must be Full-time, Part-time, or Contract'
-        }
-    },
-    category: {
-        type: String,
-        required: [true, 'Category is required'],
-        enum: {
-            values: ['DevOps', 'Full Stack Development', 'Data Science'],
-            message: 'Category must be DevOps, Full Stack Development, or Data Science'
-        }
-    },
-    experience: {
-        type: String,
-        required: [true, 'Experience level is required'],
-        trim: true,
-        maxlength: [50, 'Experience cannot exceed 50 characters']
-    },
-    salary: {
-        type: String,
-        trim: true,
-        maxlength: [50, 'Salary cannot exceed 50 characters']
-    },
-    shortDescription: {
-        type: String,
-        required: [true, 'Short description is required'],
-        trim: true,
-        maxlength: [200, 'Short description cannot exceed 200 characters']
-    },
-    fullDescription: {
-        type: String,
-        required: [true, 'Full description is required'],
-        trim: true,
-        maxlength: [2000, 'Full description cannot exceed 2000 characters']
-    },
-    applyLink: {
-        type: String,
-        required: [true, 'Apply link is required'],
-        trim: true,
-        validate: {
-            validator: function(v) {
-                return /^https?:\/\/.+/.test(v);
-            },
-            message: 'Apply link must be a valid URL starting with http:// or https://'
-        }
-    },
-    createdAt: {
-        type: Date,
-        default: Date.now
-    }
-}, {
-    timestamps: true
-});
-
-// Index for search functionality
-jobSchema.index({ title: 'text', company: 'text', location: 'text', shortDescription: 'text' });
-
-const Job = mongoose.model('Job', jobSchema);
-
-// Admin Schema
-const adminSchema = new mongoose.Schema({
-    username: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true
-    },
-    email: {
-        type: String,
-        required: true,
-        unique: true,
-        trim: true,
-        lowercase: true
-    },
-    password: {
-        type: String,
-        required: true
-    },
-    name: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    role: {
-        type: String,
-        enum: ['admin', 'super_admin'],
-        default: 'admin'
-    },
-    isActive: {
-        type: Boolean,
-        default: true
-    },
-    lastLogin: {
-        type: Date
-    }
-}, {
-    timestamps: true
-});
-
-// Hash password before saving
-adminSchema.pre('save', async function(next) {
-    if (!this.isModified('password')) return next();
-    
+async function startServer() {
     try {
-        const salt = await bcrypt.genSalt(10);
-        this.password = await bcrypt.hash(this.password, salt);
-        next();
+        await connectDB(mongoUri);
+        console.log('✅ Connected to MongoDB successfully!');
+
+        app.listen(PORT, () => {
+            console.log(`🚀 CloudBlitz Job Dashboard running on http://localhost:${PORT}`);
+            console.log(`📊 API available at http://localhost:${PORT}/api/jobs`);
+        });
     } catch (error) {
-        next(error);
+        console.error('❌ Failed to start server due to MongoDB connection error.');
+        process.exit(1);
     }
-});
+}
 
-// Method to compare password
-adminSchema.methods.comparePassword = async function(candidatePassword) {
-    return bcrypt.compare(candidatePassword, this.password);
-};
+startServer();
 
-const Admin = mongoose.model('Admin', adminSchema);
+async function getAuthenticatedAdmin(req) {
+    const authHeader = req.headers['authorization'];
+    if (!authHeader) {
+        return null;
+    }
+
+    const token = authHeader.split(' ')[1];
+    if (!token) {
+        return null;
+    }
+
+    try {
+        const decoded = jwt.verify(token, JWT_SECRET);
+        const admin = await Admin.findById(decoded.adminId);
+        if (admin && admin.isActive) {
+            return admin;
+        }
+    } catch (error) {
+        return null;
+    }
+
+    return null;
+}
 
 // JWT Middleware
 const authenticateToken = async (req, res, next) => {
@@ -196,7 +79,7 @@ const authenticateToken = async (req, res, next) => {
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, JWT_SECRET);
         const admin = await Admin.findById(decoded.adminId);
         
         if (!admin || !admin.isActive) {
@@ -227,6 +110,9 @@ app.get('/api/jobs', async (req, res) => {
         const location = req.query.location || '';
         const type = req.query.type || '';
         const category = req.query.category || '';
+        const visibility = req.query.visibility || '';
+        const adminUser = await getAuthenticatedAdmin(req);
+        const includeInternal = Boolean(adminUser);
 
         // Build query
         let query = {};
@@ -245,6 +131,14 @@ app.get('/api/jobs', async (req, res) => {
         
         if (category) {
             query.category = category;
+        }
+
+        if (includeInternal) {
+            if (visibility) {
+                query.visibility = visibility;
+            }
+        } else {
+            query.visibility = 'External';
         }
 
         // Calculate skip value for pagination
@@ -292,6 +186,16 @@ app.get('/api/jobs/:id', async (req, res) => {
                 error: 'Job not found',
                 message: 'The requested job posting does not exist'
             });
+        }
+
+        if (job.visibility === 'Internal') {
+            const adminUser = await getAuthenticatedAdmin(req);
+            if (!adminUser) {
+                return res.status(404).json({ 
+                    error: 'Job not found',
+                    message: 'The requested job posting does not exist'
+                });
+            }
         }
 
         res.json(job);
@@ -346,7 +250,7 @@ app.post('/api/admin/login', async (req, res) => {
         // Generate JWT token
         const token = jwt.sign(
             { adminId: admin._id, username: admin.username, role: admin.role },
-            process.env.JWT_SECRET,
+            JWT_SECRET,
             { expiresIn: '24h' }
         );
 
@@ -397,9 +301,12 @@ app.get('/api/admin/profile', authenticateToken, async (req, res) => {
 app.post('/api/jobs', authenticateToken, async (req, res) => {
     try {
         const jobData = req.body;
+        if (!jobData.visibility) {
+            jobData.visibility = 'External';
+        }
 
         // Validate required fields
-        const requiredFields = ['title', 'company', 'location', 'jobType', 'experience', 'shortDescription', 'fullDescription', 'applyLink'];
+        const requiredFields = ['title', 'company', 'location', 'jobType', 'category', 'visibility', 'experience', 'fullDescription', 'applyLink'];
         const missingFields = requiredFields.filter(field => !jobData[field]);
 
         if (missingFields.length > 0) {
@@ -528,9 +435,3 @@ app.get('/api/admin/jobs/export', authenticateToken, async (req, res) => {
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
-
-// Start server
-app.listen(PORT, () => {
-    console.log(`🚀 CloudBlitz Job Dashboard running on http://localhost:${PORT}`);
-    console.log(`📊 API available at http://localhost:${PORT}/api/jobs`);
-}); 
