@@ -252,7 +252,6 @@ Create a new job posting (requires authentication).
 - `location` (string, max 50 chars)
 - `jobType` (enum: "Full-time", "Part-time", "Contract")
 - `experience` (string, max 50 chars)
-- `shortDescription` (string, max 200 chars)
 - `fullDescription` (string, max 2000 chars)
 - `applyLink` (string, valid URL)
 
@@ -270,7 +269,6 @@ curl -X POST "http://localhost:3000/api/jobs" \
     "location": "Mumbai, India",
     "jobType": "Full-time",
     "experience": "5-8 years",
-    "shortDescription": "Join our team to build amazing applications",
     "fullDescription": "Detailed job description...",
     "applyLink": "https://techcorp.com/apply"
   }'

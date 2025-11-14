@@ -411,9 +411,9 @@ app.get('/api/admin/jobs/export', authenticateToken, async (req, res) => {
         const jobs = await Job.find().sort({ createdAt: -1 });
         
         // Create CSV content
-        const csvHeader = 'Title,Company,Location,Job Type,Experience,Salary,Short Description,Apply Link,Created At\n';
+        const csvHeader = 'Title,Company,Location,Job Type,Experience,Salary,Apply Link,Created At\n';
         const csvRows = jobs.map(job => {
-            return `"${job.title}","${job.company}","${job.location}","${job.jobType}","${job.experience}","${job.salary || ''}","${job.shortDescription}","${job.applyLink}","${job.createdAt.toISOString()}"`;
+            return `"${job.title}","${job.company}","${job.location}","${job.jobType}","${job.experience}","${job.salary || ''}","${job.applyLink}","${job.createdAt.toISOString()}"`;
         }).join('\n');
         
         const csvContent = csvHeader + csvRows;

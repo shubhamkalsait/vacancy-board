@@ -112,7 +112,6 @@ function setupEventListeners() {
     document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDelete);
     
     // Character counters
-    document.getElementById('shortDescription').addEventListener('input', updateCharCount);
     document.getElementById('fullDescription').addEventListener('input', updateCharCount);
     
     // Close modals on outside click
@@ -354,7 +353,6 @@ window.editJob = async function(jobId) {
         document.getElementById('visibility').value = job.visibility || 'External';
         document.getElementById('experience').value = job.experience;
         document.getElementById('salary').value = job.salary || '';
-        document.getElementById('shortDescription').value = job.shortDescription;
         document.getElementById('fullDescription').value = job.fullDescription;
         document.getElementById('applyLink').value = job.applyLink;
         
@@ -419,7 +417,6 @@ async function handleJobSubmit(e) {
         visibility: formData.get('visibility') || 'External',
         experience: formData.get('experience'),
         salary: formData.get('salary') || '',
-        shortDescription: formData.get('shortDescription'),
         fullDescription: formData.get('fullDescription'),
         applyLink: formData.get('applyLink')
     };
@@ -747,16 +744,10 @@ function getFieldLabel(input) {
 
 // Character count
 function updateCharCount() {
-    const shortDesc = document.getElementById('shortDescription');
     const fullDesc = document.getElementById('fullDescription');
-    const shortCount = document.getElementById('shortDescCount');
     const fullCount = document.getElementById('fullDescCount');
     
-    if (shortCount) {
-        shortCount.textContent = shortDesc.value.length;
-    }
-    
-    if (fullCount) {
+    if (fullDesc && fullCount) {
         fullCount.textContent = fullDesc.value.length;
     }
 }

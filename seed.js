@@ -16,7 +16,6 @@ const sampleJobs = [
         category: "Full Stack Development",
         experience: "5-8 years",
         salary: "₹15,00,000 - ₹25,00,000",
-        shortDescription: "Join our dynamic team to build scalable web applications using modern technologies like React, Node.js, and cloud platforms.",
         fullDescription: `We are looking for a Senior Full Stack Developer to join our growing team at CloudBlitz Technologies.
 
 Key Responsibilities:
@@ -51,7 +50,6 @@ Benefits:
         category: "DevOps",
         experience: "3-6 years",
         salary: "₹12,00,000 - ₹20,00,000",
-        shortDescription: "Help us build and maintain robust infrastructure and deployment pipelines for our cloud-native applications.",
         fullDescription: `We are seeking a DevOps Engineer to join our infrastructure team.
 
 Key Responsibilities:
@@ -85,7 +83,6 @@ Benefits:
         category: "Other",
         experience: "2-4 years",
         salary: "₹8,00,000 - ₹15,00,000",
-        shortDescription: "Create beautiful and intuitive user experiences for web and mobile applications.",
         fullDescription: `We are looking for a talented UI/UX Designer to join our creative team.
 
 Key Responsibilities:
@@ -119,7 +116,6 @@ Benefits:
         category: "Data Science",
         experience: "4-7 years",
         salary: "₹18,00,000 - ₹30,00,000",
-        shortDescription: "Transform data into actionable insights and build machine learning models to drive business decisions.",
         fullDescription: `Join our data science team to work on cutting-edge analytics projects.
 
 Key Responsibilities:
@@ -153,7 +149,6 @@ Benefits:
         category: "Other",
         experience: "6-10 years",
         salary: "₹25,00,000 - ₹40,00,000",
-        shortDescription: "Lead product strategy and development for our SaaS platform, driving innovation and user growth.",
         fullDescription: `We are seeking an experienced Product Manager to lead our product development initiatives.
 
 Key Responsibilities:
@@ -188,7 +183,6 @@ Benefits:
         category: "Full Stack Development",
         experience: "2-4 years",
         salary: "₹6,00,000 - ₹10,00,000",
-        shortDescription: "Build responsive and interactive user interfaces using modern frontend technologies.",
         fullDescription: `Join our frontend development team to create amazing user experiences.
 
 Key Responsibilities:
@@ -222,7 +216,6 @@ Benefits:
         category: "Full Stack Development",
         experience: "3-5 years",
         salary: "₹12,00,000 - ₹18,00,000",
-        shortDescription: "Design and develop robust backend services and APIs for our enterprise applications.",
         fullDescription: `We are looking for a Backend Developer to join our engineering team.
 
 Key Responsibilities:
@@ -257,7 +250,6 @@ Benefits:
         category: "Other",
         experience: "2-4 years",
         salary: "₹8,00,000 - ₹12,00,000",
-        shortDescription: "Ensure software quality through comprehensive testing strategies and automated test frameworks.",
         fullDescription: `Join our quality assurance team to ensure the highest standards of software quality.
 
 Key Responsibilities:
@@ -292,7 +284,6 @@ Benefits:
         category: "DevOps",
         experience: "8-12 years",
         salary: "₹35,00,000 - ₹50,00,000",
-        shortDescription: "Design and implement cloud-native architectures for enterprise-scale applications.",
         fullDescription: `We are seeking a Cloud Architect to lead our cloud infrastructure initiatives.
 
 Key Responsibilities:
@@ -327,7 +318,6 @@ Benefits:
         category: "Other",
         experience: "3-6 years",
         salary: "₹10,00,000 - ₹18,00,000",
-        shortDescription: "Build native and cross-platform mobile applications for iOS and Android platforms.",
         fullDescription: `Join our mobile development team to create innovative mobile applications.
 
 Key Responsibilities:
